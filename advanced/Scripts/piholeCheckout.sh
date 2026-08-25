@@ -85,6 +85,7 @@ checkout() {
         echo ""
         echo -e "  ${INFO} Web interface"
         fetch_checkout_pull_branch "${webInterfaceDir}" "development" || { echo "  ${CROSS} Unable to pull Web development branch"; exit 1; }
+        precompress_web_assets "${webInterfaceDir}"
         #echo -e "  ${TICK} Pi-hole Core"
 
         local path
@@ -98,6 +99,7 @@ checkout() {
         fetch_checkout_pull_branch "${PI_HOLE_FILES_DIR}" "master" || { echo "  ${CROSS} Unable to pull Core master branch"; exit 1; }
         echo -e "  ${INFO} Web interface"
         fetch_checkout_pull_branch "${webInterfaceDir}" "master" || { echo "  ${CROSS} Unable to pull Web master branch"; exit 1; }
+        precompress_web_assets "${webInterfaceDir}"
         #echo -e "  ${TICK} Web Interface"
         local path
         path="master/${binary}"
@@ -157,6 +159,7 @@ checkout() {
             exit 1
         fi
         checkout_pull_branch "${webInterfaceDir}" "${2}"
+        precompress_web_assets "${webInterfaceDir}"
         # Update local and remote versions via updatechecker
         /opt/pihole/updatecheck.sh
     elif [[ "${1}" == "ftl" ]] ; then

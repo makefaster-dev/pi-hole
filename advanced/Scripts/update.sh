@@ -214,6 +214,9 @@ main() {
         echo -e "  ${INFO} Pi-hole Web Admin files out of date, updating local repo."
         getGitFiles "${ADMIN_INTERFACE_DIR}" "${ADMIN_INTERFACE_GIT_URL}"
         echo -e "  ${INFO} If you had made any changes in '${ADMIN_INTERFACE_DIR}', they have been stashed using 'git stash'"
+        # Regenerate the pre-compressed web assets for the updated files
+        # (also done by the full installer run below when core/FTL updated too)
+        precompress_web_assets "${ADMIN_INTERFACE_DIR}"
     fi
 
     if [[ "${FTL_update}" == true ]]; then

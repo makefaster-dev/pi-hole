@@ -554,6 +554,33 @@ getGitFiles() {
     return 0
 }
 
+# Generate gzip-compressed siblings of the web interface's static assets.
+# FTL's embedded webserver transparently serves a pre-compressed <file>.gz
+# located next to the requested file whenever the client accepts gzip, so this
+# cuts the bytes transferred for the dashboard's render-critical scripts,
+# stylesheets and other text assets without any runtime compression cost.
+precompress_web_assets() {
+    # Use the directory passed as an argument
+    local directory="${1}"
+    local str="Pre-compressing web interface assets in ${directory}"
+
+    # Nothing to do if gzip is unavailable or the directory does not exist
+    if ! is_command gzip || [[ ! -d "${directory}" ]]; then
+        return 0
+    fi
+
+    printf "  %b %s..." "${INFO}" "${str}"
+    # Remove previously generated compressed files first so an updated file can
+    # never be shadowed by a stale compressed copy of an older version
+    find "${directory}" -type f -name '*.gz' -delete
+    # Compress all text-based assets, keeping the originals in place. Already
+    # compressed formats (woff2, png, ...) are excluded as they would not shrink.
+    find "${directory}" -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \
+        -o -name '*.json' -o -name '*.map' -o -name '*.html' -o -name '*.txt' \
+        -o -name '*.ico' \) -exec gzip -kf9 {} +
+    printf "%b  %b %s\\n" "${OVER}" "${TICK}" "${str}"
+}
+
 # Reset a repo to get rid of any local changed
 resetRepo() {
     # Use named variables for arguments
@@ -1844,6 +1871,9 @@ clone_or_reset_repos() {
                 exit 1
             }
     fi
+    # (Re-)generate compressed siblings of the web assets so the webserver can
+    # serve them without on-the-fly compression
+    precompress_web_assets "${webInterfaceDir}"
 }
 
 # Download FTL binary to random temp directory and install FTL binary
